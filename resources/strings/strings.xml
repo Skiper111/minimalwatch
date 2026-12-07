@@ -7,7 +7,6 @@
     <string id="Top1Title">Top row: item 1</string>
     <string id="Top2Title">Top row: item 2</string>
     <string id="Top3Title">Top row: item 3</string>
-    <string id="Top4Title">Top grid: item 4</string>
     <string id="StatATitle">Under the time: item 1</string>
     <string id="StatBTitle">Under the time: item 2</string>
     <string id="ChartTitle">Bottom chart</string>
@@ -34,6 +33,7 @@
     <string id="ChElev">Elevation (last 12 h)</string>
     <string id="ChSun">Sunrise / Sunset</string>
     <string id="ChNone">Hidden</string>
+    <string id="ChWeather">Weather</string>
     <string id="FontCondBold">Condensed bold</string>
     <string id="FontRegular">Regular</string>
     <string id="FontCondLight">Condensed light</string>

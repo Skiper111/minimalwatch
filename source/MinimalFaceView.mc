@@ -69,9 +69,8 @@ class MinimalFaceView extends WatchUi.WatchFace {
         drawSlots(dc, w, h);
 
         // row above the date (user-selectable)
-        // drawRow(dc, [prop("Top1", 8), prop("Top2", 9), prop("Top3", 10)], rx, (h * 0.215).toNumber(),
-        //         (w * 0.026).toNumber(), (w * 0.032).toNumber(), (h * 0.05).toNumber());
-        drawTopGrid(dc, rx, w, h);
+        drawRow(dc, [prop("Top1", 8), prop("Top2", 9), prop("Top3", 10)], rx, (h * 0.215).toNumber(),
+                (w * 0.032).toNumber(), (w * 0.02).toNumber(), (h * 0.05).toNumber());
         // row under the time (user-selectable)
         drawRow(dc, [prop("StatA", 2), prop("StatB", 1)], rx, (h * 0.645).toNumber(),
                 (w * 0.028).toNumber(), (w * 0.07).toNumber(), (h * 0.08).toNumber());
@@ -363,81 +362,6 @@ class MinimalFaceView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    // Width of the element (icon + text) in px, 0 if empty.
-    private function cellWidth(dc as Dc, id as Number, s as Number, size as Number) as Number {
-        if (id == 12) {
-            return 0;
-        }
-        var it = itemOf(id);
-        var txt = it[1];
-        var wd = 2 * s;
-        if (txt != null) {
-            var tf = textFont(dc, txt as String, size, s * 14, "ItemFont");
-            wd += 6 + dc.getTextWidthInPixels(txt as String, tf);
-        }
-        return wd;
-    }
-
-    // One element (icon + text), centered on cx.
-    private function drawCell(dc as Dc, id as Number, cx as Number, y as Number, s as Number, size as Number) as Void {
-        if (id == 12) {
-            return;
-        }
-        var it = itemOf(id);
-        var txt = it[1];
-        var tf = null;
-        var wd = 2 * s;
-        if (txt != null) {
-            tf = textFont(dc, txt as String, size, s * 14, "ItemFont");
-            wd += 6 + dc.getTextWidthInPixels(txt as String, tf);
-        }
-        var x = cx - wd / 2;
-        if ((it[3] as Number) >= 0) {
-            drawWeatherIcon(dc, it[3] as Number, x + s, y, s);
-        } else {
-            drawIcon(dc, it[0] as Number, x + s, y, s, it[2] as Number);
-        }
-        if (txt != null) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x + 2 * s + 6, y, tf, txt as String,
-                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
-    }
-
-    // 2 rows by 2 elements separated by thin lines.
-    // each element centred in its quarter of the block, with a small gap between icon and text.
-    private function drawTopGrid(dc as Dc, rx as Number, w as Number, h as Number) as Void {
-        var cx = rx + (w * 0.01).toNumber();   // horizontal shift of the block: + right, - left
-        var dy = (h * -0.022).toNumber();            // vertical shift of the block: + down, - up
-        var s = (w * 0.030).toNumber();
-        var size = (h * 0.05).toNumber();
-        var y1 = (h * 0.165).toNumber() + dy;
-        var y2 = (h * 0.26).toNumber() + dy;
-        var ym = (y1 + y2) / 2;
-        var ids = [prop("Top1", 8), prop("Top2", 9), prop("Top3", 10), prop("Top4", 13)];
-
-        var cw = 2 * s;
-        for (var i = 0; i < 4; i++) {
-            var wi = cellWidth(dc, ids[i], s, size);
-            if (wi > cw) {
-                cw = wi;
-            }
-        }
-        var q = cw + (w * 0.03).toNumber();    // width of a quarter
-        var xl = cx - q / 2;                   // center of the left quarter
-        var xr = cx + q / 2;                   // center of the right quarter
-
-        dc.setPenWidth(2);
-        dc.setColor(GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawLine(cx - q / 2, ym, cx + q / 2, ym);           // horizontal: evenly distributed across two quarters
-        dc.drawLine(cx, y1 - s, cx, y2 + s);           // vertical
-
-        drawCell(dc, ids[0], xl, y1, s, size);
-        drawCell(dc, ids[1], xr, y1, s, size);
-        drawCell(dc, ids[2], xl, y2, s, size);
-        drawCell(dc, ids[3], xr, y2, s, size);
-    }
-
     // [progress 0..1, text, colour]
     private function getMetric(id as Number) as Array {
         var info = ActivityMonitor.getInfo();
@@ -598,10 +522,13 @@ class MinimalFaceView extends WatchUi.WatchFace {
         }
         if (kind == 4) {
             drawSunTimes(dc, rx, w, h);
-        } else {
-            var wd = (w * 0.33).toNumber();
-            drawChart(dc, rx - wd / 2, (h * 0.73).toNumber(), wd, (h * 0.095).toNumber(), kind, h);
+        } 
+        if (kind == 6) {
+            drawWeatherBlock(dc, rx, w, h);
+            return;
         }
+        var wd = (w * 0.33).toNumber();
+        drawChart(dc, rx - wd / 2, (h * 0.73).toNumber(), wd, (h * 0.095).toNumber(), kind, h);
     }
 
     private function readSeries(kind as Number) as Array {
@@ -756,6 +683,50 @@ class MinimalFaceView extends WatchUi.WatchFace {
             }
         }
         return hour.format("%02d") + ":" + min.format("%02d");
+    }
+
+        // Weather underneath the time: current conditions (icon + temperature).
+    private function drawWeatherBlock(dc as Dc, rx as Number, w as Number, h as Number) as Void {
+        var s = (w * 0.05).toNumber();
+        var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var kind = 2;
+        var t = "--";
+        var range = "";
+
+        if ((Toybox has :Weather) && (Weather has :getCurrentConditions)) {
+            var c = Weather.getCurrentConditions();
+            if (c != null) {
+                kind = classify(c.condition);
+                if (c.temperature != null) {
+                    t = c.temperature.toNumber().toString() + "°";
+                }
+                if ((c has :lowTemperature) && (c has :highTemperature)
+                    && c.lowTemperature != null && c.highTemperature != null) {
+                    range = c.lowTemperature.toNumber().toString() + "° / "
+                          + c.highTemperature.toNumber().toString() + "°";
+                }
+            }
+        }
+
+        var maxW = (w * 0.3).toNumber();
+        var f1 = textFont(dc, t, (h * 0.085).toNumber(), maxW, "SunFont");
+        var f2 = textFont(dc, range, (h * 0.048).toNumber(), maxW, "SunFont");
+        var w1 = dc.getTextWidthInPixels(t, f1);
+        var w2 = (range.length() > 0) ? dc.getTextWidthInPixels(range, f2) : 0;
+        var tw = (w1 > w2) ? w1 : w2;
+        var dx = (w * 0.02).toNumber();    // horizontal shift of the block: + right, - left
+        var dy = (h * 0.01).toNumber();     // vertical shift of the block: + down, - up 
+        var x0 = rx + dx - (2 * s + 12 + tw) / 2;
+        var yc = (h * 0.775).toNumber() + dy;
+        var hasRange = (range.length() > 0);
+
+        drawWeatherIcon(dc, kind, x0 + s, yc, s);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x0 + 2 * s + 12, hasRange ? yc - (h * 0.025).toNumber() : yc, f1, t, left);
+        if (hasRange) {
+            dc.setColor(GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x0 + 2 * s + 12, yc + (h * 0.05).toNumber(), f2, range, left);
+        }
     }
 
     private function drawSunTimes(dc as Dc, rx as Number, w as Number, h as Number) as Void {

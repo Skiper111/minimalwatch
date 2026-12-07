@@ -106,24 +106,6 @@
                 <listEntry value="13">@Strings.MetAlarm</listEntry>
             </settingConfig>
         </setting>
-        <setting propertyKey="@Properties.Top4" title="@Strings.Top4Title">
-            <settingConfig type="list">
-                <listEntry value="0">@Strings.MetSteps</listEntry>
-                <listEntry value="1">@Strings.MetHR</listEntry>
-                <listEntry value="2">@Strings.MetCal</listEntry>
-                <listEntry value="3">@Strings.MetFloors</listEntry>
-                <listEntry value="4">@Strings.MetDist</listEntry>
-                <listEntry value="5">@Strings.MetActive</listEntry>
-                <listEntry value="6">@Strings.MetBody</listEntry>
-                <listEntry value="7">@Strings.MetTemp</listEntry>
-                <listEntry value="8">@Strings.MetNotif</listEntry>
-                <listEntry value="9">@Strings.MetBT</listEntry>
-                <listEntry value="10">@Strings.MetWeather</listEntry>
-                <listEntry value="11">@Strings.MetBattery</listEntry>
-                <listEntry value="13">@Strings.MetAlarm</listEntry>
-                <listEntry value="12">@Strings.MetNone</listEntry>
-            </settingConfig>
-        </setting>
         <setting propertyKey="@Properties.StatA" title="@Strings.StatATitle">
             <settingConfig type="list">
                 <listEntry value="0">@Strings.MetSteps</listEntry>
@@ -168,6 +150,7 @@
                 <listEntry value="3">@Strings.ChElev</listEntry>
                 <listEntry value="4">@Strings.ChSun</listEntry>
                 <listEntry value="5">@Strings.ChNone</listEntry>
+                <listEntry value="6">@Strings.ChWeather</listEntry>
             </settingConfig>
         </setting>
         <setting propertyKey="@Properties.Lat" title="@Strings.LatTitle">
