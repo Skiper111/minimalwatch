@@ -522,6 +522,7 @@ class MinimalFaceView extends WatchUi.WatchFace {
         }
         if (kind == 4) {
             drawSunTimes(dc, rx, w, h);
+            return;
         } 
         if (kind == 6) {
             drawWeatherBlock(dc, rx, w, h);
